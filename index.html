@@ -162,9 +162,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#f8fafc;color:#1e293b
       </div>
     </div>
     <div class="flex-1 p-10 bg-white overflow-auto">
-      <div class="overflow-x-auto">
-        <div id="canvas-container" class="bg-white border border-slate-50 rounded-2xl p-8 mx-auto">
-          <canvas id="canvasChart" style="display:block"></canvas>
+      <div>
+        <div id="canvas-container" class="bg-white border border-slate-50 rounded-2xl p-8 mx-auto max-w-full">
+          <canvas id="canvasChart" style="display:block;width:100%;height:auto"></canvas>
         </div>
       </div>
     </div>
@@ -377,7 +377,8 @@ function openChart(){
   const canvasEl=$('canvasChart'),container=$('canvas-container');
   const width=Math.max(sorted.length*28+150,900),height=560;
   canvasEl.width=width;canvasEl.height=height;
-  container.style.width=width+'px';
+  canvasEl.style.width='100%';canvasEl.style.height='auto';
+  container.style.width='';
   if(chartObj)chartObj.destroy();
   chartObj=new Chart(canvasEl.getContext('2d'),{
     type:'bar',
