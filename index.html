@@ -161,7 +161,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#f8fafc;color:#1e293b
         <button onclick="closeModal('modal-chart')" class="w-9 h-9 bg-slate-200 rounded-xl text-slate-600 hover:bg-red-500 hover:text-white transition flex items-center justify-center font-bold">&times;</button>
       </div>
     </div>
-    <div class="flex-1 p-10 bg-white overflow-auto">
+    <div id="chart-scroll-area" class="flex-1 p-10 bg-white overflow-auto">
       <div>
         <div id="canvas-container" class="bg-white border border-slate-50 rounded-2xl p-8 mx-auto max-w-full">
           <canvas id="canvasChart" style="display:block;width:100%;height:auto"></canvas>
@@ -374,11 +374,14 @@ function openChart(){
     ctx.font='bold 13px Plus Jakarta Sans';ctx.fillStyle='#1e293b';ctx.textAlign='center';ctx.textBaseline='bottom';
     ctx.fillText(`${label} : ${total}`,width/2,height-4);ctx.restore();
   }};
-  const canvasEl=$('canvasChart'),container=$('canvas-container');
-  const width=Math.max(sorted.length*28+150,900),height=560;
-  canvasEl.width=width;canvasEl.height=height;
-  canvasEl.style.width='100%';canvasEl.style.height='auto';
+  const canvasEl=$('canvasChart'),container=$('canvas-container'),scrollArea=$('chart-scroll-area');
+  const logicalWidth=Math.max(sorted.length*28+150,900),logicalHeight=560;
+  canvasEl.width=logicalWidth;canvasEl.height=logicalHeight;
   container.style.width='';
+  const availW=scrollArea.clientWidth-80-64,availH=scrollArea.clientHeight-80-64;
+  const scale=Math.min(availW/logicalWidth,availH/logicalHeight,1);
+  canvasEl.style.width=(logicalWidth*scale)+'px';
+  canvasEl.style.height=(logicalHeight*scale)+'px';
   if(chartObj)chartObj.destroy();
   chartObj=new Chart(canvasEl.getContext('2d'),{
     type:'bar',
