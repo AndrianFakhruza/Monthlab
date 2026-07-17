@@ -378,21 +378,23 @@ function openChart(){
   const logicalWidth=Math.max(sorted.length*28+150,900),logicalHeight=560;
   canvasEl.width=logicalWidth;canvasEl.height=logicalHeight;
   container.style.width='';
-  const availW=scrollArea.clientWidth-80-64,availH=scrollArea.clientHeight-80-64;
-  const scale=Math.min(availW/logicalWidth,availH/logicalHeight,1);
-  canvasEl.style.width=(logicalWidth*scale)+'px';
-  canvasEl.style.height=(logicalHeight*scale)+'px';
-  if(chartObj)chartObj.destroy();
-  chartObj=new Chart(canvasEl.getContext('2d'),{
-    type:'bar',
-    data:{labels:sorted.map(i=>i[0]),datasets:[{data:sorted.map(i=>i[1]),backgroundColor:'#2563eb',borderRadius:2}]},
-    plugins:[datalabelsPlugin,footerPlugin],
-    options:{
-      responsive:false,maintainAspectRatio:false,
-      layout:{padding:{top:60,bottom:30}},
-      plugins:{legend:{display:false},title:{display:true,text:judul,font:{size:16,weight:'900',family:'Plus Jakarta Sans'},padding:{bottom:30},color:'#000',align:'center'}},
-      scales:{x:{ticks:{rotation:90,font:{weight:'bold',size:9}}},y:{beginAtZero:true,grace:'10%'}}
-    }
+  requestAnimationFrame(()=>{
+    const availW=scrollArea.clientWidth-80-64-4,availH=scrollArea.clientHeight-80-64-4;
+    const scale=Math.min(availW/logicalWidth,availH/logicalHeight,1);
+    canvasEl.style.width=(logicalWidth*scale)+'px';
+    canvasEl.style.height=(logicalHeight*scale)+'px';
+    if(chartObj)chartObj.destroy();
+    chartObj=new Chart(canvasEl.getContext('2d'),{
+      type:'bar',
+      data:{labels:sorted.map(i=>i[0]),datasets:[{data:sorted.map(i=>i[1]),backgroundColor:'#2563eb',borderRadius:2}]},
+      plugins:[datalabelsPlugin,footerPlugin],
+      options:{
+        responsive:false,maintainAspectRatio:false,
+        layout:{padding:{top:60,bottom:30}},
+        plugins:{legend:{display:false},title:{display:true,text:judul,font:{size:16,weight:'900',family:'Plus Jakarta Sans'},padding:{bottom:30},color:'#000',align:'center'}},
+        scales:{x:{ticks:{rotation:90,font:{weight:'bold',size:9}}},y:{beginAtZero:true,grace:'10%'}}
+      }
+    });
   });
 }
 
