@@ -223,7 +223,7 @@ function initDb(){
 initDb();
 
 let activeMode='desa',selectedItem=null,chartObj=null;
-let uploadData=[];
+let uploadData=[],uploadDetectedMode='desa';
 
 const $=id=>document.getElementById(id);
 const closeModal=id=>$(id).classList.add('hidden');
@@ -408,9 +408,12 @@ function processXlsxFile(file){
     try{
       const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+      const rawNames=rows.map(r=>(r[0]||'').toString().trim()).filter(Boolean);
+      const countMatch=mode=>rawNames.filter(n=>dataMaster[mode].some(m=>m.toUpperCase()===n.toUpperCase())).length;
+      uploadDetectedMode=countMatch('lab')>countMatch('desa')?'lab':'desa';
       uploadData=rows.map(row=>{
         const rawName=(row[0]||'').toString().trim();
-        const name=dataMaster[activeMode].find(m=>m.toUpperCase()===rawName.toUpperCase())||null;
+        const name=dataMaster[uploadDetectedMode].find(m=>m.toUpperCase()===rawName.toUpperCase())||null;
         const val=parseInt(row[1]);
         return{rawName,name,val:isNaN(val)?0:val,status:name?'match':'new'};
       }).filter(r=>r.rawName);
@@ -432,23 +435,24 @@ function renderUploadPreview(){
     body.appendChild(tr);
   });
   $('preview-count').innerText=uploadData.length;
-  $('upload-status').innerText=`${mc} cocok, ${uploadData.length-mc} baru`;
+  $('upload-status').innerText=`${uploadDetectedMode==='lab'?'LAB':'DESA'} · ${mc} cocok, ${uploadData.length-mc} baru`;
   $('upload-preview').classList.remove('hidden');
 }
 function promptAddFromUpload(idx){
   const row=uploadData[idx];
   if(confirm(`"${row.rawName}" tidak ada. Tambahkan?`)){
     const name=row.rawName.toUpperCase();
-    if(!dataMaster[activeMode].includes(name)){dataMaster[activeMode].push(name);dataMaster[activeMode].sort();db[activeMode][name]=0;}
+    if(!dataMaster[uploadDetectedMode].includes(name)){dataMaster[uploadDetectedMode].push(name);dataMaster[uploadDetectedMode].sort();db[uploadDetectedMode][name]=0;}
     uploadData[idx].name=name;uploadData[idx].status='match';renderUploadPreview();
   }
 }
 function applyUploadData(){
   let count=0;
-  uploadData.forEach(r=>{if(r.status==='match'&&r.name){db[activeMode][r.name]=r.val;count++;}});
+  uploadData.forEach(r=>{if(r.status==='match'&&r.name){db[uploadDetectedMode][r.name]=r.val;count++;}});
   closeModal('modal-upload');
+  if(uploadDetectedMode!==activeMode)executeSwitch(uploadDetectedMode);
   renderTable();updateStats();
-  showToast(`✓ ${count} data diterapkan!`,'#10b981');
+  showToast(`✓ ${count} data ${uploadDetectedMode==='lab'?'LAB':'DESA'} diterapkan!`,'#10b981');
 }
 
 const dz=$('drop-zone');
